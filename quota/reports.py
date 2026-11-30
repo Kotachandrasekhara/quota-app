@@ -3,7 +3,7 @@ import csv
 import io
 from datetime import date, timedelta
 
-from .budget import away_secs, away_type, budgets, day_budget, off_type, week_budget, week_start
+from .budget import workday_set, away_secs, away_type, budgets, day_budget, off_type, week_budget, week_start
 from .categories import cat_meta, category_names, classify, day_cat_apps, day_cats
 from .config import OFF_TYPES
 from .offline import offline_secs
@@ -119,7 +119,8 @@ def history(start, end):
         days.append({"date": k, "weekday": d.weekday(), "used": int(DATA["days"].get(k, 0)),
                      "first": span[0] if span else None, "last": span[1] if span else None,
                      "cats": day_cats(k), "off": off_type(k), "away": away_secs(k), "away_type": away_type(k),
-                     "offline": offline_secs(k), "budget": day_budget(k)})
+                     "offline": offline_secs(k), "budget": day_budget(k),
+                     "workday": d.weekday() in workday_set()})
         d += timedelta(days=1)
     weeks, w = [], week_start(start)
     while w <= end:  # whole Mon-Sun weeks that touch the range, so each compares to the weekly budget
