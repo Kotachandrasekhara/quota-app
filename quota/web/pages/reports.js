@@ -25,11 +25,13 @@ function timeOfDay(host,series,withLegend){
 function renderOverview(main){
  const days=D.days,DB=D.daily_budget,WB=D.weekly_budget,worked=days.filter(d=>d.used>0),total=days.reduce((a,d)=>a+d.used,0);
  const core=worked.filter(d=>d.workday&&!d.off),avgN=core.length,avgTot=core.reduce((a,d)=>a+d.used,0);
+ const wk=[5,6].map(w=>days.filter(d=>d.weekday===w).reduce((a,d)=>a+d.used,0)),wkTot=wk[0]+wk[1],wkDays=worked.filter(d=>d.weekday>=5).length;
  const longest=worked.reduce((a,d)=>d.used>(a?a.used:0)?d:a,null),overD=worked.filter(d=>d.used>d.budget&&!d.off).length,overW=D.weeks.filter(w=>w.used>w.budget).length,offN=days.filter(d=>d.off).length;
  const catTot=n=>days.reduce((a,d)=>a+(d.cats[n]||0),0);
  main.append(el("div",{class:"reporthead panel"},[el("div",{},[el("div",{class:"big",text:fh(total)}),el("div",{class:"sub",text:total.toLocaleString()+" tokens over "+worked.length+" worked day"+(worked.length===1?"":"s")+". "+delta(total,D.prior.used)})]),
   el("div",{class:"tilegrid"},[tile("Average per worked day",avgN?fh(avgTot/avgN):"-",avgN?pct(avgTot/avgN,DB)+" of daily budget, over "+avgN+" working day"+(avgN===1?"":"s"):""),
    tile("Longest day",longest?fh(longest.used):"-",longest?fdate(parse(longest.date)):""),tile("Days over daily budget",String(overD),"budget "+fh(DB)+(offN?", "+offN+" day"+(offN===1?"":"s")+" off":"")),
+   tile("Weekend time",fh(wkTot),wkTot?"Sat "+fh(wk[0])+", Sun "+fh(wk[1])+", over "+wkDays+" day"+(wkDays===1?"":"s"):"No Saturday or Sunday time"),
    tile("Weeks over weekly budget",String(overW),"of "+D.weeks.length+", full budget "+fh(WB))])]));
  const sec=el("section",{class:"panel"},[el("h2",{text:"Where your time went"}),el("div",{class:"note",text:"Share of tracked time by category. Open one for its own dashboard."})]);
  const sb=el("div");sec.append(sb);const lg=el("div",{class:"legend"});sec.append(lg);
